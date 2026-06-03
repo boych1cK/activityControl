@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="blocks/activity_control/db" VERSION="20260321" COMMENT="Database tables for Activity Control plugin">
+    <TABLES>
+
+        <!-- Таблица настроек плагина -->
+        <TABLE NAME="block_activity_control_config" COMMENT="Stores plugin configuration settings">
+            <FIELDS>
+                <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" COMMENT="Unique identifier"/>
+                <FIELD NAME="setting_name" TYPE="char" LENGTH="255" NOTNULL="true" COMMENT="Setting name/key"/>
+                <FIELD NAME="setting_value" TYPE="text" NOTNULL="false" COMMENT="Setting value"/>
+                <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" COMMENT="Last modified time (Unix timestamp)"/>
+            </FIELDS>
+            <KEYS>
+                <KEY NAME="primary" TYPE="primary" FIELDS="id" COMMENT="Primary key"/>
+            </KEYS>
+        </TABLE>
+
+        <!-- Таблица метрик преподавателей (кэш) -->
+        <TABLE NAME="block_activity_control_teacher_metrics" COMMENT="Cached teacher metrics (AGT, CF) per course">
+            <FIELDS>
+                <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" COMMENT="Unique identifier"/>
+                <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" COMMENT="Teacher user ID"/>
+                <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" COMMENT="Course ID"/>
+                <FIELD NAME="agt" TYPE="float" NOTNULL="true" DEFAULT="0" COMMENT="Average Grading Time in hours"/>
+                <FIELD NAME="cf" TYPE="float" NOTNULL="true" DEFAULT="0" COMMENT="Course Fullness coefficient (0-1)"/>
+                <FIELD NAME="total_graded" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" COMMENT="Total number of graded assignments"/>
+                <FIELD NAME="total_overdue" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" COMMENT="Number of overdue assignments"/>
+                <FIELD NAME="avg_grading_seconds" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" COMMENT="Average grading time in seconds (raw)"/>
+                <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" COMMENT="Time when metrics were calculated (Unix timestamp)"/>
+            </FIELDS>
+            <KEYS>
+                <KEY NAME="primary" TYPE="primary" FIELDS="id" COMMENT="Primary key"/>
+                <KEY NAME="user_course" TYPE="unique" FIELDS="userid, courseid" COMMENT="Unique teacher-course pair"/>
+            </KEYS>
+        </TABLE>
+
+        <!-- Таблица метрик курсов (кэш) -->
+        <TABLE NAME="block_activity_control_metrics_course" COMMENT="Cached course fullness metrics (CF)">
+            <FIELDS>
+                <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" COMMENT="Unique identifier"/>
+                <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" COMMENT="Course ID"/>
+                <FIELD NAME="cf" TYPE="float" NOTNULL="true" DEFAULT="0" COMMENT="Course Fullness coefficient (0-1)"/>
+                <FIELD NAME="total_modules_count" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" COMMENT="Total number of modules in course"/>
+                <FIELD NAME="weighted_sum" TYPE="float" NOTNULL="true" DEFAULT="0" COMMENT="Weighted sum before normalization"/>
+                <FIELD NAME="max_possible_weight" TYPE="float" NOTNULL="true" DEFAULT="0" COMMENT="Maximum possible weight sum"/>
+                <FIELD NAME="weights_used" TYPE="text" NOTNULL="false" COMMENT="JSON with weights used for calculation"/>
+                <FIELD NAME="last_module_update" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" COMMENT="Last time any module was updated"/>
+                <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" COMMENT="Time when metrics were calculated (Unix timestamp)"/>
+            </FIELDS>
+            <KEYS>
+                <KEY NAME="primary" TYPE="primary" FIELDS="id" COMMENT="Primary key"/>
+                <KEY NAME="courseid" TYPE="unique" FIELDS="courseid" COMMENT="Unique index on courseid"/>
+            </KEYS>
+        </TABLE>
+
+        <!-- Таблица истории метрик (опционально) -->
+        <TABLE NAME="block_activity_control_metrics_history" COMMENT="Historical metrics data for trend analysis">
+            <FIELDS>
+                <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" COMMENT="Unique identifier"/>
+                <FIELD NAME="entity_type" TYPE="char" LENGTH="20" NOTNULL="true" COMMENT="Entity type: teacher or course"/>
+                <FIELD NAME="entity_id" TYPE="int" LENGTH="10" NOTNULL="true" COMMENT="Entity ID (userid or courseid)"/>
+                <FIELD NAME="metric_name" TYPE="char" LENGTH="50" NOTNULL="true" COMMENT="Metric name: agt or cf"/>
+                <FIELD NAME="metric_value" TYPE="float" NOTNULL="true" DEFAULT="0" COMMENT="Metric value"/>
+                <FIELD NAME="calculation_date" TYPE="char" LENGTH="10" NOTNULL="true" COMMENT="Calculation date (YYYY-MM-DD)"/>
+                <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" COMMENT="Calculation timestamp (Unix timestamp)"/>
+            </FIELDS>
+            <KEYS>
+                <KEY NAME="primary" TYPE="primary" FIELDS="id" COMMENT="Primary key"/>
+            </KEYS>
+        </TABLE>
+
+    </TABLES>
+</XMLDB>
